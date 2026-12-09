@@ -1,4 +1,4 @@
-export const CONTACT_EMAIL = 'hola@grupoerilaz.co'
+export const CONTACT_EMAIL = 'grupo@erilaz.co'
 
 export const NAV = [
   { label: 'Modelo', href: '#modelo' },

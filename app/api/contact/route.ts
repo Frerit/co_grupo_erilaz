@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server'
+import { SERVICE_OPTIONS, STAGE_OPTIONS } from '@/lib/content'
 
 export const runtime = 'nodejs'
+
+// One address only: no separators, quotes or angle brackets that could add recipients to reply_to.
+const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/
 
 const MAX = { name: 120, company: 160, email: 200, phone: 40, stage: 80, message: 4000 }
 
@@ -28,13 +32,14 @@ export async function POST(request: Request) {
   const company = clean(data.company, MAX.company)
   const email = clean(data.email, MAX.email)
   const phone = clean(data.phone, MAX.phone)
-  const stage = clean(data.stage, MAX.stage)
+  const stageRaw = clean(data.stage, MAX.stage)
+  const stage = (STAGE_OPTIONS as readonly string[]).includes(stageRaw) ? stageRaw : ''
   const message = clean(data.message, MAX.message)
   const services = Array.isArray(data.services)
-    ? data.services.filter((s): s is string => typeof s === 'string').map((s) => s.slice(0, 60)).slice(0, 8)
+    ? SERVICE_OPTIONS.filter((option) => (data.services as unknown[]).includes(option))
     : []
 
-  if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length < 15 || !services.length) {
+  if (name.length < 2 || !EMAIL.test(email) || message.length < 15 || !services.length) {
     return NextResponse.json({ error: 'invalid_fields' }, { status: 422 })
   }
 

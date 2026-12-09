@@ -4,28 +4,40 @@
 
 :root {
   --accent: #10b981;
-  --accent-muted: rgba(16, 185, 129, 0.1);
+  --accent-hover: #34d399;
+  --accent-muted: rgba(16, 185, 129, 0.12);
+  --accent-glow: rgba(16, 185, 129, 0.08);
 }
 
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 body {
-  background-color: #09090b;
+  background-color: #060608;
   color: #f4f4f5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
-/* Dot grid texture */
+/* Subtle architectural dot grid */
 .dot-grid {
   background-image: radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.05) 1px,
+    rgba(255, 255, 255, 0.06) 1px,
     transparent 1px
   );
-  background-size: 28px 28px;
+  background-size: 32px 32px;
+}
+
+/* Precision mesh grid */
+.mesh-grid {
+  background-size: 48px 48px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
 }
 
 /* Fine grain noise — pinned to fixed, never on scroll containers */
@@ -33,22 +45,63 @@ body {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 99;
   pointer-events: none;
-  opacity: 0.018;
+  opacity: 0.022;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* Double-Bezel (Doppelrand) Architecture */
+.doppel-shell {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 24px 60px -15px rgba(0, 0, 0, 0.7);
+}
+
+.doppel-core {
+  background: rgba(12, 13, 18, 0.85);
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.12), 0 10px 30px -5px rgba(0, 0, 0, 0.5);
+}
+
+/* Spotlight dynamic border helper */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(16, 185, 129, 0.35),
+    transparent 40%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
 /* Scrollbar */
-::-webkit-scrollbar { width: 3px; }
-::-webkit-scrollbar-track { background: #09090b; }
-::-webkit-scrollbar-thumb { background: #27272a; border-radius: 2px; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: #060608; }
+::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
 
 /* Selection */
 ::selection {
-  background-color: rgba(16, 185, 129, 0.25);
-  color: #f4f4f5;
+  background-color: rgba(16, 185, 129, 0.28);
+  color: #ffffff;
 }
 
 /* Dash animation on SVG */
@@ -57,4 +110,71 @@ body {
 }
 .svg-dash {
   animation: dash 3s linear infinite;
+}
+
+/* Shimmer gradient line */
+.shimmer-badge {
+  background: linear-gradient(
+    90deg,
+    rgba(16, 185, 129, 0.05) 0%,
+    rgba(16, 185, 129, 0.25) 50%,
+    rgba(16, 185, 129, 0.05) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 3s infinite;
+}
+
+/* Relay-style animated border beam */
+.border-beam-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.border-beam-container::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 60deg,
+    rgba(16, 185, 129, 0.8) 120deg,
+    rgba(52, 211, 153, 1) 140deg,
+    rgba(16, 185, 129, 0.8) 160deg,
+    transparent 200deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: rotateBeam 4s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes rotateBeam {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Glowing radar circle */
+.radar-grid {
+  background-image: 
+    radial-gradient(circle at center, rgba(16, 185, 129, 0.12) 0%, transparent 65%),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+}
+
+/* Shown under every vgpu canvas until WebGPU is ready, and permanently when it is unavailable. */
+.gpu-fallback {
+  background:
+    radial-gradient(ellipse 60% 50% at 70% 40%, rgba(16, 185, 129, 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 60% at 15% 85%, rgba(16, 185, 129, 0.06), transparent 70%),
+    #08090b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }

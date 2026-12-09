@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server'
+import nodemailer from 'nodemailer'
 import { SERVICE_OPTIONS, STAGE_OPTIONS } from '@/lib/content'
 
 export const runtime = 'nodejs'
 
-// One address only: no separators, quotes or angle brackets that could add recipients to reply_to.
+// One address only: no separators, quotes or angle brackets that could add recipients to Reply-To.
 const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/
 
 const MAX = { name: 120, company: 160, email: 200, phone: 40, stage: 80, message: 4000 }
@@ -13,8 +14,8 @@ function clean(value: unknown, max: number): string {
 }
 
 /**
- * Receives a service request and forwards it by email through Resend.
- * Needs RESEND_API_KEY, CONTACT_TO and CONTACT_FROM (see .env.example).
+ * Receives a service request and forwards it by email through Google Workspace SMTP.
+ * Needs SMTP_USER and SMTP_PASS (see .env.example).
  * Without them it answers 503 and the form falls back to the visitor's mail app.
  */
 export async function POST(request: Request) {
@@ -43,10 +44,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'invalid_fields' }, { status: 422 })
   }
 
-  const { RESEND_API_KEY, CONTACT_TO, CONTACT_FROM } = process.env
-  if (!RESEND_API_KEY || !CONTACT_TO || !CONTACT_FROM) {
+  const { SMTP_USER, SMTP_PASS } = process.env
+  if (!SMTP_USER || !SMTP_PASS) {
     return NextResponse.json({ error: 'not_configured' }, { status: 503 })
   }
+  const to = process.env.CONTACT_TO || SMTP_USER
 
   const text = [
     `Servicios: ${services.join(', ')}`,
@@ -59,20 +61,22 @@ export async function POST(request: Request) {
     message,
   ].join('\n')
 
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: CONTACT_FROM,
-      to: [CONTACT_TO],
-      reply_to: email,
+  try {
+    const transport = nodemailer.createTransport({
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
+      auth: { user: SMTP_USER, pass: SMTP_PASS },
+    })
+    await transport.sendMail({
+      from: { name: 'Grupo Erilaz · Web', address: SMTP_USER },
+      to,
+      replyTo: email,
       subject: `Solicitud web: ${services.join(', ')} — ${name}`.replace(/[\r\n]+/g, ' '),
       text,
-    }),
-  })
-
-  if (!res.ok) {
-    console.error('[contact] resend failed', res.status, await res.text().catch(() => ''))
+    })
+  } catch (error) {
+    console.error('[contact] smtp send failed', error instanceof Error ? error.message : error)
     return NextResponse.json({ error: 'send_failed' }, { status: 502 })
   }
   return NextResponse.json({ ok: true })

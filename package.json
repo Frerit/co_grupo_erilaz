@@ -11,12 +11,14 @@
     "@phosphor-icons/react": "^2.1.7",
     "framer-motion": "^11.3.8",
     "next": "14.2.5",
+    "nodemailer": "^6.10.1",
     "react": "^18",
     "react-dom": "^18",
     "vgpu": "^0.6.0"
   },
   "devDependencies": {
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "autoprefixer": "^10.0.1",
